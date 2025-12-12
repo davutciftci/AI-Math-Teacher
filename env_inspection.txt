@@ -1,0 +1,11 @@
+[Line 1] <COMMENT>: # Environment variables declared in this file are NOT automatically loaded by Prisma.
+[Line 2] <COMMENT>: # Please add `import "dotenv/config";` to your `prisma.config.ts` file, or use the Prisma CLI with Bun
+[Line 3] <COMMENT>: # to load environment variables from .env files: https://pris.ly/prisma-config-env-vars.
+[Line 4] <EMPTY>
+[Line 5] <COMMENT>: # Prisma supports the native connection string format for PostgreSQL, MySQL, SQLite, SQL Server, MongoDB and CockroachDB.
+[Line 6] <COMMENT>: # See the documentation for all the connection string options: https://pris.ly/d/connection-strings
+[Line 7] <EMPTY>
+[Line 8] KEY: "DATABASE_URL" | VALUE_PRESENT: true
+[Line 9] KEY: "JWT_SECRET" | VALUE_PRESENT: true
+[Line 10] KEY: "GEMINI_API_KEY" | VALUE_PRESENT: true
+[Line 11] KEY: "PORT" | VALUE_PRESENT: true
