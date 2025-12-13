@@ -18,7 +18,7 @@ app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = "jwt-practice-secret-key-2024";
+const JWT_SECRET = "YOUR_SECRET_KEY";
 
 app.get("/", (req, res) => {
     res.json({ message: "Math Teacher API çalışıyor" })
