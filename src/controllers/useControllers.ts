@@ -1,90 +1,21 @@
-import dotenv from "dotenv";
-dotenv.config();
-
-import express from "express";
-import jwt from "jsonwebtoken";
-import cors from "cors";
+import { Response } from "express";
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
-import { GoogleGenAI } from "@google/genai";
+import jwt from "jsonwebtoken";
+import { prisma, askMathTeacher } from "../services/useServices.js";
+import { AuthRequest, JWT_SECRET } from "../middlewares/authMiddleware.js";
 
-const prisma = new PrismaClient();
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+/**
+ * Ana sayfa controller
+ */
+export const homeController = (req: any, res: Response) => {
+    res.json({ message: "Math Teacher API çalışıyor" });
+};
 
-const app = express();
-
-app.use(cors());
-app.use(express.json());
-
-const PORT = process.env.PORT || 3000;
-const JWT_SECRET = "YOUR_SECRET_KEY";
-
-app.get("/", (req, res) => {
-    res.json({ message: "Math Teacher API çalışıyor" })
-});
-
-
-
-
-
-async function askMathTeacher(question) {
-    try {
-        const response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
-            contents: `Sen deneyimli bir matematik öğretmenisin. 
-Görevin:
-- Matematik sorularını adım adım açıklamak
-- Öğrencinin anlayabileceği basit bir dil kullanmak
-- Gerektiğinde örnekler vermek
-- Sadece matematik ile ilgili sorulara cevap vermek
-- Matematik dışı sorulara kibarca "Ben sadece matematik sorularına yardımcı olabilirim" demek
-Her zaman Türkçe cevap ver.
-kullanıcının sorusu:${question}`,
-
-        });
-
-
-        return response.text; k
-
-    } catch (error) {
-        console.error("Gemini API Hatası:", error);
-        throw new Error(error.message || "AI servisine ulaşılamadı");
-    }
-}
-
-const authMiddleware = (req, res, next) => {
-    try {
-
-        const authHeader = req.headers.authorization;
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return res.status(401).json({
-                status: "error",
-                message: "token bulunamadı"
-            })
-        }
-        const token = authHeader.split(" ")[1];
-
-        if (!token) {
-            return res.status(401).json({
-                status: "error",
-                message: "geçersiz token formatı"
-            });
-        }
-
-        const decoded = jwt.verify(token, JWT_SECRET);
-
-        req.user = decoded;
-
-        next();
-    } catch (error) {
-        return res.status(401).json({
-            status: "error",
-            message: "token geçersiz veya süresi dolmuş"
-        });
-    }
-}
-app.post("/signup", async (req, res) => {
+/**
+ * Kayıt (Signup) Controller
+ * Yeni kullanıcı kaydı oluşturur
+ */
+export const signupController = async (req: any, res: Response) => {
     try {
         const { name, email, password } = req.body;
 
@@ -119,7 +50,6 @@ app.post("/signup", async (req, res) => {
         const token = jwt.sign(
             {
                 userId: user.id,
-
             },
             JWT_SECRET,
             { expiresIn: "12h" }
@@ -134,9 +64,13 @@ app.post("/signup", async (req, res) => {
             message: "sunucu hatası"
         });
     }
-});
+};
 
-app.post("/login", async (req, res) => {
+/**
+ * Giriş (Login) Controller
+ * Kullanıcı girişi yapar ve token döner
+ */
+export const loginController = async (req: any, res: Response) => {
     try {
         const { email, password } = req.body;
 
@@ -170,7 +104,6 @@ app.post("/login", async (req, res) => {
         const token = jwt.sign(
             {
                 userId: user.id,
-
             },
             JWT_SECRET,
             { expiresIn: "12h" }
@@ -185,11 +118,15 @@ app.post("/login", async (req, res) => {
             message: "sunucu hatası"
         });
     }
-});
+};
 
-app.post('/ask', authMiddleware, async (req, res) => {
+/**
+ * Soru Sor Controller
+ * AI'a matematik sorusu sorar ve cevabı kaydeder
+ */
+export const askController = async (req: AuthRequest, res: Response) => {
     const { question } = req.body;
-    console.log(req.user.userId)
+    console.log(req.user?.userId);
     try {
         const response = await askMathTeacher(question);
 
@@ -197,28 +134,30 @@ app.post('/ask', authMiddleware, async (req, res) => {
             data: {
                 text: question,
                 answer: response,
-                userId: req.user.userId
+                userId: req.user!.userId
             }
         });
-        console.log(savedRecord)
-
+        console.log(savedRecord);
 
         res.json({ status: "success", comment: response });
 
-    } catch (error) {
-        console.log(error)
+    } catch (error: any) {
+        console.log(error);
         res.status(500).json({
             status: "error",
             message: error.message
         });
     }
-});
+};
 
-
-app.post('/profile', authMiddleware, async (req, res) => {
+/**
+ * Profil Controller
+ * Kullanıcı profil bilgilerini getirir
+ */
+export const profileController = async (req: AuthRequest, res: Response) => {
     try {
         const user = await prisma.user.findUnique({
-            where: { id: req.user.userId },
+            where: { id: req.user!.userId },
             select: {
                 id: true,
                 name: true,
@@ -245,8 +184,4 @@ app.post('/profile', authMiddleware, async (req, res) => {
             message: 'Sunucu hatası'
         });
     }
-});
-
-app.listen(PORT, () => {
-    console.log(`http://localhost:${PORT} adresinde çalışıyor`);
-});
+};
