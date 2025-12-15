@@ -1,21 +1,16 @@
 import jwt from "jsonwebtoken";
 import { Request, Response, NextFunction } from "express";
 
-// JWT Secret - production'da environment variable kullanılmalı
+
 const JWT_SECRET = process.env.JWT_SECRET || "YOUR_SECRET_KEY";
 
-// Request tipini genişlet
 export interface AuthRequest extends Request {
     user?: {
         userId: string;
     };
 }
 
-/**
- * Auth Middleware
- * Token doğrulama işlemi yapar
- * Geçerli token yoksa 401 hatası döner
- */
+
 export const authMiddleware = (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
         const authHeader = req.headers.authorization;

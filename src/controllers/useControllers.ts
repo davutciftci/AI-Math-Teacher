@@ -3,28 +3,27 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma, askMathTeacher } from "../services/useServices.js";
 import { AuthRequest, JWT_SECRET } from "../middlewares/authMiddleware.js";
+import { UserSignupSchema, UserLoginSchema } from "../models/Users.js";
 
-/**
- * Ana sayfa controller
- */
+
 export const homeController = (req: any, res: Response) => {
     res.json({ message: "Math Teacher API çalışıyor" });
 };
 
-/**
- * Kayıt (Signup) Controller
- * Yeni kullanıcı kaydı oluşturur
- */
+
 export const signupController = async (req: any, res: Response) => {
     try {
-        const { name, email, password } = req.body;
+        // Zod 
+        const validationResult = UserSignupSchema.safeParse(req.body);
 
-        if (!name || !email || !password) {
+        if (!validationResult.success) {
             return res.status(400).json({
                 status: "error",
-                message: "İsim, email ve şifre zorunludur"
+                message: validationResult.error.issues[0].message
             });
         }
+
+        const { name, email, password } = validationResult.data;
 
         const existingUser = await prisma.user.findUnique({
             where: { email }
@@ -66,20 +65,19 @@ export const signupController = async (req: any, res: Response) => {
     }
 };
 
-/**
- * Giriş (Login) Controller
- * Kullanıcı girişi yapar ve token döner
- */
 export const loginController = async (req: any, res: Response) => {
     try {
-        const { email, password } = req.body;
+        // Zod
+        const validationResult = UserLoginSchema.safeParse(req.body);
 
-        if (!email || !password) {
+        if (!validationResult.success) {
             return res.status(400).json({
                 status: "error",
-                message: "Email ve şifre zorunludur"
+                message: validationResult.error.issues[0].message
             });
         }
+
+        const { email, password } = validationResult.data;
 
         const user = await prisma.user.findUnique({
             where: { email }
@@ -120,10 +118,6 @@ export const loginController = async (req: any, res: Response) => {
     }
 };
 
-/**
- * Soru Sor Controller
- * AI'a matematik sorusu sorar ve cevabı kaydeder
- */
 export const askController = async (req: AuthRequest, res: Response) => {
     const { question } = req.body;
     console.log(req.user?.userId);
@@ -150,10 +144,6 @@ export const askController = async (req: AuthRequest, res: Response) => {
     }
 };
 
-/**
- * Profil Controller
- * Kullanıcı profil bilgilerini getirir
- */
 export const profileController = async (req: AuthRequest, res: Response) => {
     try {
         const user = await prisma.user.findUnique({
