@@ -1,7 +1,4 @@
-import { PrismaClient } from "@prisma/client";
 import { GoogleGenAI } from "@google/genai";
-
-export const prisma = new PrismaClient();
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
@@ -28,3 +25,4 @@ export async function askMathTeacher(question: string): Promise<string> {
         throw new Error(error.message || "AI servisine ulaşılamadı");
     }
 }
+

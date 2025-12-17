@@ -1,8 +1,5 @@
-import jwt from "jsonwebtoken";
 import { Request, Response, NextFunction } from "express";
-
-
-const JWT_SECRET = process.env.JWT_SECRET || "YOUR_SECRET_KEY";
+import { verifyToken, sendError } from "../utils/index.js";
 
 export interface AuthRequest extends Request {
     user?: {
@@ -10,36 +7,23 @@ export interface AuthRequest extends Request {
     };
 }
 
-
 export const authMiddleware = (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
         const authHeader = req.headers.authorization;
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return res.status(401).json({
-                status: "error",
-                message: "token bulunamadı"
-            });
+            return sendError(res, "token bulunamadı", 401);
         }
         const token = authHeader.split(" ")[1];
 
         if (!token) {
-            return res.status(401).json({
-                status: "error",
-                message: "geçersiz token formatı"
-            });
+            return sendError(res, "geçersiz token formatı", 401);
         }
 
-        const decoded = jwt.verify(token, JWT_SECRET) as { userId: string };
-
+        const decoded = verifyToken(token);
         req.user = decoded;
-
         next();
     } catch (error) {
-        return res.status(401).json({
-            status: "error",
-            message: "token geçersiz veya süresi dolmuş"
-        });
+        return sendError(res, "token geçersiz veya süresi dolmuş", 401);
     }
 };
 
-export { JWT_SECRET };
