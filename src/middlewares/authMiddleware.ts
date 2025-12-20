@@ -1,45 +1,29 @@
-import jwt from "jsonwebtoken";
-import { Request, Response, NextFunction } from "express";
-
-
-const JWT_SECRET = process.env.JWT_SECRET || "YOUR_SECRET_KEY";
-
-export interface AuthRequest extends Request {
-    user?: {
-        userId: string;
-    };
-}
-
+import { HttpStatus } from "../utils/httpStatus.js";
+import { Response, NextFunction } from "express";
+import { verifyToken, sendError } from "../utils/index.js";
+import { AuthRequest } from "../types/user.js";
 
 export const authMiddleware = (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
         const authHeader = req.headers.authorization;
+
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return res.status(401).json({
-                status: "error",
-                message: "token bulunamadı"
-            });
+            return sendError(res, "token bulunamadı", HttpStatus.UNAUTHORIZED);
         }
+
         const token = authHeader.split(" ")[1];
 
         if (!token) {
-            return res.status(401).json({
-                status: "error",
-                message: "geçersiz token formatı"
-            });
+            return sendError(res, "geçersiz token formatı", HttpStatus.UNAUTHORIZED);
         }
 
-        const decoded = jwt.verify(token, JWT_SECRET) as { userId: string };
+        const decoded = verifyToken(token)
 
         req.user = decoded;
 
-        next();
+        next()
+
     } catch (error) {
-        return res.status(401).json({
-            status: "error",
-            message: "token geçersiz veya süresi dolmuş"
-        });
+        return sendError(res, "token geçersiz veya süresi dolmuş", HttpStatus.UNAUTHORIZED);
     }
 };
-
-export { JWT_SECRET };
