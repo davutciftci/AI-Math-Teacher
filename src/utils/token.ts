@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 
 const JWT_SECRET = process.env.JWT_SECRET || "YOUR_SECRET_KEY";
+
 const TOKEN_EXPIRY = "12h";
 
 export interface TokenPayload {

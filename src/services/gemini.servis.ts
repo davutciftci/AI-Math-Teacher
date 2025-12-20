@@ -25,4 +25,3 @@ export async function askMathTeacher(question: string): Promise<string> {
         throw new Error(error.message || "AI servisine ulaşılamadı");
     }
 }
-

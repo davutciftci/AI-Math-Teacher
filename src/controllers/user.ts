@@ -1,6 +1,7 @@
+import { HttpStatus } from "../utils/httpStatus.js";
 import { Request, Response } from "express";
-import { askMathTeacher } from "../services/user.js";
-import { AuthRequest } from "../middlewares/authMiddleware.js";
+import { askMathTeacher } from "../services/gemini.servis.js";
+import { AuthRequest } from "../types/user.js";
 import {
     sendSuccess,
     sendError,
@@ -8,6 +9,7 @@ import {
     comparePassword,
     generateToken
 } from "../utils/index.js";
+
 import {
     findUserByEmail,
     findUserById,
@@ -28,7 +30,7 @@ export const signupController = async (req: Request, res: Response) => {
         const existingUser = await findUserByEmail(email);
 
         if (existingUser) {
-            return sendError(res, "Email zaten kayıtlı", 400);
+            return sendError(res, "Email zaten kayıtlı", HttpStatus.CONFLICT);
         }
 
         const hashedPassword = await hashPassword(password);
@@ -41,7 +43,7 @@ export const signupController = async (req: Request, res: Response) => {
 
     } catch (error) {
         console.error(error);
-        sendError(res, "sunucu hatası", 500);
+        sendError(res, "sunucu hatası", HttpStatus.INTERNAL_SERVER_ERROR);
     }
 };
 
@@ -52,13 +54,13 @@ export const loginController = async (req: Request, res: Response) => {
         const user = await findUserByEmail(email);
 
         if (!user) {
-            return sendError(res, "email veya şifre hatalı", 401);
+            return sendError(res, "email veya şifre hatalı", HttpStatus.UNAUTHORIZED);
         }
 
         const isValidPassword = await comparePassword(password, user.hashedPassword);
 
         if (!isValidPassword) {
-            return sendError(res, "email veya şifre hatalı", 401);
+            return sendError(res, "email veya şifre hatalı", HttpStatus.UNAUTHORIZED);
         }
 
         const token = generateToken({ userId: user.id });
@@ -67,7 +69,7 @@ export const loginController = async (req: Request, res: Response) => {
 
     } catch (error) {
         console.error(error);
-        sendError(res, "sunucu hatası", 500);
+        sendError(res, "sunucu hatası", HttpStatus.INTERNAL_SERVER_ERROR);
     }
 };
 
@@ -97,15 +99,13 @@ export const profileController = async (req: AuthRequest, res: Response) => {
         const user = await findUserById(req.user!.userId);
 
         if (!user) {
-            return sendError(res, "Kullanıcı bulunamadı", 404);
+            return sendError(res, "Kullanıcı bulunamadı", HttpStatus.NOT_FOUND);
         }
 
         sendSuccess(res, { user });
 
     } catch (error) {
         console.error('User route hatası:', error);
-        sendError(res, "Sunucu hatası", 500);
+        sendError(res, "Sunucu hatası", HttpStatus.INTERNAL_SERVER_ERROR);
     }
 };
-
-

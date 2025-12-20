@@ -13,10 +13,13 @@ import {
 const router = Router();
 
 router.get("/", homeController);
+
 router.post("/signup", validate(UserSignupSchema), signupController);
+
 router.post("/login", validate(UserLoginSchema), loginController);
 
 router.post("/ask", authMiddleware, askController);
+
 router.post("/profile", authMiddleware, profileController);
 
 export default router;

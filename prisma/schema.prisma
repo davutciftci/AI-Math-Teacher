@@ -1,25 +1,66 @@
+// =============================================================================
+// PRISMA SCHEMA (Veritabanı Şeması)
+// =============================================================================
+// 
+// NEDEN KULLANILDI?
+// -----------------
+// Prisma schema, veritabanı yapısını ve modellerini tanımlar.
+// 
+// 1. GENERATOR:
+//    - prisma-client-js: TypeScript/JavaScript client üretir
+//    - output: Client'ın nereye üretileceğini belirtir
+// 
+// 2. DATASOURCE:
+//    - provider: Kullanılan veritabanı türü (sqlite, postgresql, mysql)
+//    - url: Veritabanı bağlantı adresi (.env'den alınır)
+// 
+// 3. MODEL YAPISI:
+//    - @id: Primary key
+//    - @default(uuid()): Otomatik UUID üretimi
+//    - @unique: Benzersiz değer kısıtlaması
+//    - @relation: Tablolar arası ilişki
+// 
+// =============================================================================
+
+// Prisma Client generator: TypeScript tipleri otomatik üretilir
 generator client {
   provider = "prisma-client-js"
   output   = "../node_modules/.prisma/client"
 }
 
+// Veritabanı bağlantısı: SQLite kullanılıyor (development için ideal)
+// Production için PostgreSQL veya MySQL önerilir
 datasource db {
   provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
+// =============================================================================
+// USER MODEL (Kullanıcı Tablosu)
+// =============================================================================
+// - Kullanıcı bilgilerini saklar
+// - Şifre hash'lenmiş olarak tutulur (güvenlik)
+// - questions: One-to-Many ilişki (bir kullanıcının birçok sorusu olabilir)
+// =============================================================================
 model User {
-  id             String     @id @default(uuid())
-  name           String
-  email          String     @unique
-  hashedPassword String
-  questions      Question[]
+  id             String     @id @default(uuid())  // Benzersiz kullanıcı ID'si
+  name           String                           // Kullanıcı adı
+  email          String     @unique               // Email (benzersiz)
+  hashedPassword String                           // Hash'lenmiş şifre
+  questions      Question[]                       // Kullanıcının soruları
 }
 
+// =============================================================================
+// QUESTION MODEL (Soru Tablosu)
+// =============================================================================
+// - Kullanıcıların sorduğu matematik sorularını saklar
+// - AI cevabıyla birlikte kaydedilir
+// - user: Many-to-One ilişki (her soru bir kullanıcıya ait)
+// =============================================================================
 model Question {
-  id     String @id @default(uuid())
-  text   String
-  answer String
-  user   User   @relation(fields: [userId], references: [id])
-  userId String
+  id     String @id @default(uuid())              // Benzersiz soru ID'si
+  text   String                                   // Soru metni
+  answer String                                   // AI'ın cevabı
+  user   User   @relation(fields: [userId], references: [id])  // İlişki tanımı
+  userId String                                   // Kullanıcı foreign key
 }

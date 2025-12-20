@@ -1,8 +1,13 @@
-import { z } from "zod";
-import { UserSignupSchema, UserLoginSchema } from "../models/Users.js";
+export interface SignupDto {
+    name: string;
+    email: string;
+    password: string;
+}
 
-export type SignupDto = z.infer<typeof UserSignupSchema>;
-export type LoginDto = z.infer<typeof UserLoginSchema>;
+export interface LoginDto {
+    email: string;
+    password: string;
+}
 
 export interface AskDto {
     question: string;
